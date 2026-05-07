@@ -17,9 +17,15 @@
 
 - `kerr_adm.py`：Kerr 時空の Boyer-Lindquist 座標における ADM 量、座標時刻での運動方程式、
   RK4 積分、高精度 `solve_ivp` 積分、保存量の診断を実装しています。
+- `hamiltonian_integrator.py`：同じ ADM Hamiltonian に対する陰的な離散勾配積分器です。
+  長時間積分でエネルギー保存を重視する場合に使います。
 - `validate_kerr_adm.py`：Schwarzschild 極限、Kerr の転回点、標準的な Kerr 測地線公式、
   保存量を検証するスクリプトです。
+- `validate_hamiltonian_integrator.py`：Hamiltonian ベクトル場、1 ステップの陰的解法、
+  RK4 とのエネルギー保存比較を検証します。
 - `kerr_adm_validation.ipynb`：検証と軌道描画を対話的に確認するための notebook です。
+- `hamiltonian_integrator_validation.ipynb`：Hamiltonian 積分器の検証とサンプル軌道描画用の
+  notebook です。
 
 ## 状態ベクトル
 
@@ -57,6 +63,24 @@ beta^phi = -2Mar / A
 gamma^ij = diag(Delta/Sigma, 1/Sigma, Sigma/(A sin^2(theta)))
 ```
 
+## Hamiltonian 積分器
+
+Bacchini らは同じ座標時刻の方程式を Hamiltonian 形式でも書いています。
+
+```text
+H(x, p) = alpha sqrt(gamma^ij p_i p_j + epsilon) - beta^i p_i
+```
+
+新しいモジュールでは、次の陰的な離散勾配ステップを解きます。
+
+```text
+(y_{n+1} - y_n) / dt = J * discrete_gradient(H)
+```
+
+ここで `y = (r, theta, phi, p_r, p_theta, p_phi)` です。これは、以前の notebook で失敗
+していた手展開の差分式を置き換えるものです。各ステップで陰的な非線形方程式を実際に解き、
+座標増分が 0 に近い場合は小さい分母で割らず、局所微分で正則化します。
+
 ## クイックスタート
 
 ```bash
@@ -64,6 +88,7 @@ git clone https://github.com/railgun0325/scientificProjectGR_kerr_new.git
 cd scientificProjectGR_kerr_new
 python -m pip install numpy scipy matplotlib nbformat nbclient
 python validate_kerr_adm.py
+python validate_hamiltonian_integrator.py
 ```
 
 ## 検証内容
@@ -76,10 +101,15 @@ python validate_kerr_adm.py
 - その初期状態から計算される ADM エネルギーが `E = 0.920250` に戻ること。
 - 修正後の `u^t` と `dphi/dt` が標準的な Kerr 測地線公式と一致すること。
 - 積分中に `p_phi` が保存され、赤道面初期条件が赤道面に留まること。
+- Hamiltonian 積分器が、同梱の Schwarzschild および Kerr テストで ADM Hamiltonian の
+  エネルギー誤差をほぼ機械精度に保つこと。
 
 以前の手展開された Kerr 式は Schwarzschild 極限では正しく見えますが、`a != 0` では正しい
 結果から外れます。検証ケースでは、以前の式の `dphi/dt` には約 `9.59%` の相対誤差があり、
 修正後の ADM 実装では検証積分中のエネルギー誤差がほぼ機械精度に保たれます。
+
+Hamiltonian テストでは、`a=0.995`、`dt=1`、`t=100` の条件で Hamiltonian のエネルギー
+誤差は約 `2e-15`、同じステップ幅の RK4 では約 `4e-7` になります。
 
 ## 注意
 
