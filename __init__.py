@@ -1,5 +1,15 @@
-"""Fixed Kerr ADM geodesic utilities."""
+"""Kerr ADM geodesic and Hamiltonian integration utilities."""
 
+from .hamiltonian_integrator import (
+    HamiltonianStepInfo,
+    canonical_vector_field_from_gradient,
+    coordinate_increment_discrete_gradient,
+    hamiltonian,
+    hamiltonian_residual,
+    hamiltonian_step,
+    integrate_hamiltonian,
+    symmetric_discrete_gradient,
+)
 from .kerr_adm import (
     adm_quantities,
     carter_constant,
@@ -18,10 +28,17 @@ from .kerr_adm import (
 )
 
 __all__ = [
+    "HamiltonianStepInfo",
     "adm_quantities",
     "carter_constant",
+    "canonical_vector_field_from_gradient",
+    "coordinate_increment_discrete_gradient",
     "energy",
+    "hamiltonian",
+    "hamiltonian_residual",
+    "hamiltonian_step",
     "horizon_radius",
+    "integrate_hamiltonian",
     "integrate_rk4",
     "integrate_solve_ivp",
     "radial_potential",
@@ -31,5 +48,6 @@ __all__ = [
     "spherical_to_cartesian",
     "standard_ut_uphi_from_constants",
     "state_at_equatorial_turning_point",
+    "symmetric_discrete_gradient",
     "u0_from_state",
 ]
